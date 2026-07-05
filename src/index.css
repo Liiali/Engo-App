@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap');
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --color-primary: #1e40af;
+  --color-primary-light: #3b82f6;
+  --color-accent: #0ea5e9;
+  --color-accent-dark: #06b6d4;
+}
+
+@layer base {
+  .markdown-content h1 { @apply text-4xl font-black mb-6 tracking-tight text-slate-900; }
+  .markdown-content h2 { @apply text-2xl font-black mb-4 mt-8 tracking-tight text-slate-800; }
+  .markdown-content h3 { @apply text-xl font-extrabold mb-3 mt-6 tracking-tight text-slate-800; }
+  .markdown-content p { @apply text-slate-600 mb-4 leading-relaxed text-lg font-medium; }
+  .markdown-content ul { @apply list-disc list-inside mb-6 space-y-2 text-slate-600 font-medium; }
+  .markdown-content ol { @apply list-decimal list-inside mb-6 space-y-2 text-slate-600 font-medium; }
+  .markdown-content blockquote { @apply border-l-4 border-blue-500 pl-6 py-2 bg-blue-50 rounded-r-2xl italic mb-6 text-blue-900 font-medium; }
+  .markdown-content code { @apply bg-slate-100 px-1.5 py-0.5 rounded-md text-blue-600 font-mono text-sm font-bold; }
+  .markdown-content pre { @apply bg-slate-900 text-slate-200 p-6 rounded-3xl overflow-x-auto mb-6 font-mono text-sm leading-relaxed shadow-xl border border-slate-800; }
+  .markdown-content a { @apply text-blue-600 font-bold underline hover:text-blue-700 transition-colors; }
+  .markdown-content img { @apply rounded-3xl shadow-lg my-8 w-full border border-slate-100; }
+  .markdown-content hr { @apply border-t border-slate-100 my-10; }
+}

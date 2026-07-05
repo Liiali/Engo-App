@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("STUDENT")
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model School {
+  id           String   @id @default(uuid())
+  name         String
+  domain       String?
+  location     String?
+  contactEmail String?
+  studentCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Class {
+  id           String   @id @default(uuid())
+  name         String
+  schoolId     String
+  capacity     Int      @default(50)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Course {
+  id           String   @id @default(uuid())
+  title        String
+  description  String?
+  category     String?
+  classId      String
+  schoolId     String
+  lecturerId   String?
+  isPaid       Boolean  @default(false)
+  price        Float?
+  thumbnail    String?
+  units        Unit[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Unit {
+  id        String   @id @default(uuid())
+  title     String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lesson {
+  id        String   @id @default(uuid())
+  title     String
+  content   String?  @db.Text
+  type      String   @default("TEXT") // TEXT, VIDEO, QUIZ, CALENDAR
+  unitId    String
+  unit      Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  order     Int      @default(0)
+  duration  String?
+  videoUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model Student {
+  id           String   @id @default(uuid())
+  studentId    String
+  name         String
+  phone        String
+  email        String
+  schoolId     String
+  classId      String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

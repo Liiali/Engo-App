@@ -1,0 +1,118 @@
+{
+  "fallbackUsers": [
+    {
+      "id": "admin-1",
+      "email": "admin@ilesy.com",
+      "password": "password123",
+      "name": "Admin Ali",
+      "role": "ADMIN",
+      "createdAt": "2026-07-04T13:08:33.941Z"
+    }
+  ],
+  "fallbackSchools": [
+    {
+      "id": "school-1783170513941",
+      "name": "Tusmo",
+      "domain": "Tusmo.com",
+      "location": "Mogadishu",
+      "contactEmail": "aliganey2016000@gmail.com",
+      "studentCount": 100,
+      "createdAt": "2026-07-04T13:08:33.941Z"
+    },
+    {
+      "id": "school-1",
+      "name": "Ileys Academy (Main)",
+      "domain": "ileys.com",
+      "location": "Mogadishu, Somalia",
+      "contactEmail": "info@ileys.com",
+      "studentCount": 150,
+      "createdAt": "2026-07-04T13:08:33.941Z"
+    },
+    {
+      "id": "school-2",
+      "name": "Mogadishu Primary School",
+      "domain": "mps.edu.so",
+      "location": "Mogadishu, Somalia",
+      "contactEmail": "admin@mps.edu.so",
+      "studentCount": 320,
+      "createdAt": "2026-06-04T13:08:33.941Z"
+    },
+    {
+      "id": "school-3",
+      "name": "Hargeisa Modern School",
+      "domain": "hms.edu.so",
+      "location": "Hargeisa, Somaliland",
+      "contactEmail": "hargeisa@modernschool.so",
+      "studentCount": 240,
+      "createdAt": "2026-06-19T13:08:33.941Z"
+    }
+  ],
+  "classes": [
+    {
+      "id": "class-1783222865811",
+      "name": "Grade1 ",
+      "schoolId": "school-1783170513941",
+      "capacity": 50,
+      "createdAt": "2026-07-05T03:41:05.811Z"
+    }
+  ],
+  "students": [],
+  "courses": [
+    {
+      "id": "course-1783222939450",
+      "title": "English",
+      "description": "Beginer",
+      "category": "Languages",
+      "classId": "class-1783222865811",
+      "schoolId": "school-1783170513941",
+      "isPaid": true,
+      "price": 50,
+      "thumbnail": "",
+      "createdAt": "2026-07-05T03:42:19.450Z"
+    }
+  ],
+  "units": [
+    {
+      "id": "unit-1783222966523",
+      "title": "Chapter one",
+      "courseId": "course-1783222939450",
+      "order": 0,
+      "createdAt": "2026-07-05T03:42:46.523Z"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-1783223044776",
+      "title": "Lesson 1",
+      "content": "Key Improvements:\nSession Persistence: The application now correctly saves your login session to localStorage. When you refresh, it automatically restores your user profile.\nTab Persistence: I added logic to remember which section of the Admin Dashboard you were viewing (e.g., Course Builder, Students, Classes). Refreshing the page will now keep you on the same tab instead of resetting to the Overview.\nAuth-Aware Navigation: The homepage navbar now recognizes when you are logged in and displays a Dashboard button instead of \"Log in / Sign up,\" providing a smoother experience.\nImproved Reliability: Updated the session verification logic to prevent accidental redirects to the homepage during the initial page load.\nYour session will now remain active until you explicitly click the Logout button",
+      "type": "TEXT",
+      "unitId": "unit-1783222966523",
+      "order": 0,
+      "duration": "45",
+      "videoUrl": "",
+      "createdAt": "2026-07-05T03:44:04.776Z"
+    },
+    {
+      "id": "lesson-1783223044777",
+      "title": "Lesson 2",
+      "content": "Key Improvements:\nSession Persistence: The application now correctly saves your login session to localStorage. When you refresh, it automatically restores your user profile.\nTab Persistence: I added logic to remember which section of the Admin Dashboard you were viewing (e.g., Course Builder, Students, Classes). Refreshing the page will now keep you on the same tab instead of resetting to the Overview.\nAuth-Aware Navigation: The homepage navbar now recognizes when you are logged in and displays a Dashboard button instead of \"Log in / Sign up,\" providing a smoother experience.\nImproved Reliability: Updated the session verification logic to prevent accidental redirects to the homepage during the initial page load.\nYour session will now remain active until you explicitly click the Logout button",
+      "type": "TEXT",
+      "unitId": "unit-1783222966523",
+      "order": 0,
+      "duration": "45",
+      "videoUrl": "",
+      "createdAt": "2026-07-05T03:44:04.777Z"
+    },
+    {
+      "id": "lesson-1783223044778",
+      "title": "Lesson 1",
+      "content": "Key Improvements:\nSession Persistence: The application now correctly saves your login session to localStorage. When you refresh, it automatically restores your user profile.\nTab Persistence: I added logic to remember which section of the Admin Dashboard you were viewing (e.g., Course Builder, Students, Classes). Refreshing the page will now keep you on the same tab instead of resetting to the Overview.\nAuth-Aware Navigation: The homepage navbar now recognizes when you are logged in and displays a Dashboard button instead of \"Log in / Sign up,\" providing a smoother experience.\nImproved Reliability: Updated the session verification logic to prevent accidental redirects to the homepage during the initial page load.\nYour session will now remain active until you explicitly click the Logout button",
+      "type": "TEXT",
+      "unitId": "unit-1783222966523",
+      "order": 0,
+      "duration": "45",
+      "videoUrl": "",
+      "createdAt": "2026-07-05T03:44:04.778Z"
+    }
+  ]
+}
