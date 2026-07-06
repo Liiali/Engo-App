@@ -20,10 +20,17 @@ import {
   Headphones,
   MousePointer2,
   Variable as FunctionSquare,
-  RefreshCw
+  RefreshCw,
+  Lock,
+  Crown,
+  Sparkles,
+  Map,
+  Compass,
+  Star
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import DuolingoPath from './DuolingoPath';
 
 interface QuizQuestion {
   id: string;
@@ -60,10 +67,11 @@ interface Course {
 
 interface StudentPreviewProps {
   course: Course;
+  user?: any;
   onBack: () => void;
 }
 
-export default function StudentPreview({ course, onBack }: StudentPreviewProps) {
+export default function StudentPreview({ course, user, onBack }: StudentPreviewProps) {
   const [units, setUnits] = useState<Unit[]>([]);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,6 +81,10 @@ export default function StudentPreview({ course, onBack }: StudentPreviewProps) 
   const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
   const [shuffledOptions, setShuffledOptions] = useState<Record<string, string[]>>({});
   const [matchingSelection, setMatchingSelection] = useState<{questionId: string, leftItem: string | null}>({questionId: '', leftItem: null});
+  
+  // Duolingo map states
+  const [viewMode, setViewMode] = useState<'map' | 'player'>('map');
+  const [selectedMapLesson, setSelectedMapLesson] = useState<Lesson | null>(null);
 
   // Flattened lessons for navigation
   const allLessons = units.flatMap(u => u.lessons);
@@ -109,6 +121,15 @@ export default function StudentPreview({ course, onBack }: StudentPreviewProps) 
           setActiveLesson(data[0].lessons[0]);
         }
       }
+
+      // Fetch student progress
+      if (user?.email) {
+        const progressRes = await fetch(`/api/student/progress?email=${encodeURIComponent(user.email)}`);
+        if (progressRes.ok) {
+          const progressData = await progressRes.json();
+          setCompletedLessons(new Set(progressData));
+        }
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -139,14 +160,40 @@ export default function StudentPreview({ course, onBack }: StudentPreviewProps) 
     }
   };
 
-  const toggleComplete = () => {
+  const toggleComplete = async () => {
     if (!activeLesson) return;
+    
+    if (user?.email) {
+      try {
+        const res = await fetch('/api/student/progress/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: user.email, lessonId: activeLesson.id })
+        });
+        if (res.ok) {
+          const result = await res.json();
+          const newCompleted = new Set(completedLessons);
+          if (result.completed) {
+            newCompleted.add(activeLesson.id);
+            // Auto-advance if marking complete
+            setTimeout(goToNextLesson, 500);
+          } else {
+            newCompleted.delete(activeLesson.id);
+          }
+          setCompletedLessons(newCompleted);
+          return;
+        }
+      } catch (err) {
+        console.error("Error toggling progress on server:", err);
+      }
+    }
+
+    // Fallback if no user / offline
     const newCompleted = new Set(completedLessons);
     if (newCompleted.has(activeLesson.id)) {
       newCompleted.delete(activeLesson.id);
     } else {
       newCompleted.add(activeLesson.id);
-      // Auto-advance if marking complete
       setTimeout(goToNextLesson, 500);
     }
     setCompletedLessons(newCompleted);
@@ -350,6 +397,63 @@ export default function StudentPreview({ course, onBack }: StudentPreviewProps) 
     );
   };
 
+  if (viewMode === 'map') {
+    return (
+      <div className="flex-1 h-screen overflow-y-auto bg-slate-50/50 scrollbar-hide">
+        {/* Map Header */}
+        <header className="sticky top-0 bg-white/85 backdrop-blur-md border-b border-slate-100 z-30 px-6 py-5 md:px-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xs">
+          <div className="space-y-1">
+            <button
+              onClick={onBack}
+              className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 hover:text-blue-600 transition-colors uppercase tracking-widest cursor-pointer"
+            >
+              ← Back to Portal
+            </button>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-none">{course.title}</h1>
+          </div>
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {/* Quick stats */}
+            <div className="bg-blue-50 border border-blue-100/30 px-4 py-2.5 rounded-xl flex items-center gap-2 text-[10px] font-black text-blue-600 uppercase tracking-wider shrink-0">
+              <Compass size={14} /> Journey Path
+            </div>
+            
+            <button
+              onClick={() => {
+                if (allLessons.length > 0) {
+                  if (!activeLesson) setActiveLesson(allLessons[0]);
+                  setViewMode('player');
+                }
+              }}
+              className="flex-1 sm:flex-none px-5 py-3 bg-slate-950 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition-all text-center cursor-pointer shadow-md shadow-slate-950/10"
+            >
+              📖 Reader Mode
+            </button>
+          </div>
+        </header>
+
+        {/* The Winding Journey WIDGET */}
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          {loading ? (
+            <div className="py-32 flex flex-col items-center justify-center gap-4">
+              <RefreshCw className="animate-spin text-blue-600" size={32} />
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Loading Journey Map...</p>
+            </div>
+          ) : (
+            <DuolingoPath
+              units={units}
+              completedLessons={completedLessons}
+              onSelectLesson={(lesson) => {
+                setActiveLesson(lesson);
+                setViewMode('player');
+              }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen bg-white">
       {/* Sidebar - Course Curriculum */}
@@ -360,9 +464,8 @@ export default function StudentPreview({ course, onBack }: StudentPreviewProps) 
       >
         <div className="w-[320px] h-full flex flex-col">
           <div className="p-6 border-b border-slate-100 bg-white">
-            <button onClick={onBack} className="flex items-center gap-2 text-slate-400 hover:text-slate-900 transition-colors mb-4">
-              <ChevronLeft size={16} />
-              <span className="text-[10px] font-black uppercase tracking-widest">Back to Builder</span>
+            <button onClick={() => setViewMode('map')} className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 transition-colors mb-4 font-black uppercase text-[10px] tracking-wider cursor-pointer">
+              <ChevronLeft size={14} /> Back to Map
             </button>
             <h2 className="text-xl font-black text-slate-900 line-clamp-2 leading-tight">{course.title}</h2>
             <div className="mt-4 flex items-center gap-2">
@@ -429,9 +532,15 @@ export default function StudentPreview({ course, onBack }: StudentPreviewProps) 
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setShowSidebar(!showSidebar)}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-500 hover:text-slate-900 transition-all"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-500 hover:text-slate-900 transition-all cursor-pointer shrink-0"
             >
               {showSidebar ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            <button 
+              onClick={() => setViewMode('map')}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer shrink-0"
+            >
+              <Compass size={14} /> Journey Map
             </button>
             <div className="hidden md:block">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">Currently Learning</span>

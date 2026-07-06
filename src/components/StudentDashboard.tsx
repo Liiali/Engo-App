@@ -39,6 +39,8 @@ import {
   Cell
 } from 'recharts';
 import StudentPreview from './dashboard/StudentPreview';
+import LiveArenaTab from './dashboard/LiveArenaTab';
+import StudentProgressView from './dashboard/StudentProgressView';
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
@@ -595,6 +597,7 @@ export default function StudentDashboard() {
                     <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden p-6">
                       <StudentPreview 
                         course={selectedCourse} 
+                        user={user}
                         onBack={() => {
                           setSelectedCourse(null);
                           fetchAllData(); // refresh progress counts on close
@@ -745,104 +748,13 @@ export default function StudentDashboard() {
                   animate={{ opacity: 1 }} 
                   className="space-y-8"
                 >
-                  <div className="mb-4">
-                    <h3 className="text-2xl font-black text-slate-900 tracking-tight">Learning Analytics</h3>
-                    <p className="text-xs font-bold text-slate-400 mt-0.5">Analytics and charts displaying your study progress and completed lessons</p>
-                  </div>
-
-                  {/* Top Stats Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col justify-between h-40">
-                      <div className="flex items-center justify-between text-blue-600">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-400">Total Exercises</span>
-                        <CheckCircle2 size={20} />
-                      </div>
-                      <div>
-                        <p className="text-3xl font-black text-slate-950">{completedLessonsCount}</p>
-                        <p className="text-xs font-bold text-slate-400 mt-1">Completed Lessons & Quizzes</p>
-                      </div>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col justify-between h-40">
-                      <div className="flex items-center justify-between text-indigo-600">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-400">Active Study Streak</span>
-                        <Flame size={20} className="text-orange-500" />
-                      </div>
-                      <div>
-                        <p className="text-3xl font-black text-slate-950">3 Days</p>
-                        <p className="text-xs font-bold text-slate-400 mt-1">Consecutive days you have studied</p>
-                      </div>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col justify-between h-40">
-                      <div className="flex items-center justify-between text-emerald-600">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-400">Quiz Pass Rate</span>
-                        <TrendingUp size={20} />
-                      </div>
-                      <div>
-                        <p className="text-3xl font-black text-slate-950">88%</p>
-                        <p className="text-xs font-bold text-slate-400 mt-1">Quiz accuracy rate</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Recharts Area Graph */}
-                  <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">
-                    <h4 className="text-lg font-black text-slate-900">Activity Trend (Completed Lessons by Day)</h4>
-                    <div className="h-72 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                          <defs>
-                            <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2}/>
-                              <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
-                            </linearGradient>
-                          </defs>
-                          <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} fontWeight="bold" />
-                          <YAxis stroke="#94a3b8" fontSize={11} fontWeight="bold" />
-                          <Tooltip contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }} />
-                          <Area type="monotone" dataKey="Completed" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorCompleted)" />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  {/* Unlocked Achievements */}
-                  <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">
-                    <h4 className="text-lg font-black text-slate-900">Achievements & Badges</h4>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black">
-                          🏅
-                        </div>
-                        <div>
-                          <p className="text-sm font-black text-slate-800">First Steps</p>
-                          <p className="text-xs font-semibold text-slate-400 mt-0.5">Completed your first lesson</p>
-                        </div>
-                      </div>
-
-                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-4 opacity-75">
-                        <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black">
-                          🚀
-                        </div>
-                        <div>
-                          <p className="text-sm font-black text-slate-800">Knowledge Seeker</p>
-                          <p className="text-xs font-semibold text-slate-400 mt-0.5">Enroll 3 active courses in market</p>
-                        </div>
-                      </div>
-
-                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center gap-4 opacity-50">
-                        <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-black">
-                          🔥
-                        </div>
-                        <div>
-                          <p className="text-sm font-black text-slate-800">Unstoppable Streak</p>
-                          <p className="text-xs font-semibold text-slate-400 mt-0.5">Study for 7 consecutive days</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <StudentProgressView
+                    courses={courses}
+                    myEnrollments={myEnrollments}
+                    myCompletedLessons={myCompletedLessons}
+                    user={user}
+                    setActiveTab={setActiveTab}
+                  />
                 </motion.div>
               )}
 
@@ -987,97 +899,7 @@ export default function StudentDashboard() {
                   animate={{ opacity: 1 }} 
                   className="space-y-6"
                 >
-                  <div className="mb-4">
-                    <h3 className="text-2xl font-black text-slate-900 tracking-tight">Live Arena</h3>
-                    <p className="text-xs font-bold text-slate-400 mt-0.5">Chat with other students and teachers in real-time, and join educational discussions.</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    
-                    {/* Active Live Video Simulation / Presentation */}
-                    <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm lg:col-span-2 space-y-6">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">
-                            Live Educational Session
-                          </span>
-                        </div>
-                        <span className="text-xs font-bold text-slate-400">Class: English grammar masterclass</span>
-                      </div>
-
-                      {/* Interactive Video Cover Placeholder with play controls */}
-                      <div className="aspect-video bg-slate-950 rounded-3xl overflow-hidden relative group flex flex-col items-center justify-center p-8">
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
-                        
-                        <div className="relative z-20 text-center space-y-3.5 max-w-md">
-                          <div className="w-16 h-16 rounded-full bg-blue-600 text-white flex items-center justify-center mx-auto shadow-xl group-hover:scale-110 transition-transform cursor-pointer">
-                            <PlayCircle size={36} />
-                          </div>
-                          <h4 className="text-lg font-black text-white leading-tight">Principles of English Grammar (Live)</h4>
-                          <p className="text-xs text-slate-300">Live stream webinar has started. Join chat on the sidebar to interact with Teacher Farah.</p>
-                        </div>
-                      </div>
-
-                      {/* Quick Q&A tips */}
-                      <div className="bg-blue-50/50 border border-blue-100 p-5 rounded-2xl flex items-center gap-3.5">
-                        <Volume2 className="text-blue-600" size={24} />
-                        <p className="text-xs font-bold text-blue-800 leading-relaxed">
-                          Please ensure your microphone is muted when not speaking. You can write your questions directly in the live chat on the right.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Chat Room Module */}
-                    <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col h-[500px]">
-                      <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                        <div>
-                          <h4 className="text-sm font-black text-slate-800">Arena Chatbox</h4>
-                          <p className="text-[10px] font-bold text-emerald-600">Active now</p>
-                        </div>
-                        <span className="text-[10px] font-black uppercase bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
-                          {liveMessages.length} msg
-                        </span>
-                      </div>
-
-                      {/* Live Messages Body */}
-                      <div className="flex-1 overflow-y-auto p-5 space-y-4">
-                        {liveMessages.map((msg, idx) => {
-                          const isMe = msg.email === user.email;
-                          return (
-                            <div key={msg.id || idx} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                              <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1 mb-0.5">
-                                {msg.username}
-                              </span>
-                              <div className={`p-3.5 rounded-2xl max-w-[85%] text-xs font-bold leading-relaxed ${
-                                isMe ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-slate-100 text-slate-700 rounded-tl-none'
-                              }`}>
-                                {msg.text}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Send Message Form */}
-                      <form onSubmit={handleSendLiveMessage} className="p-4 border-t border-slate-100 bg-white flex items-center gap-2">
-                        <input 
-                          type="text"
-                          placeholder="Type your message..."
-                          value={liveMsgInput}
-                          onChange={(e) => setLiveMsgInput(e.target.value)}
-                          className="flex-1 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-xs font-bold focus:outline-none focus:border-blue-500"
-                        />
-                        <button 
-                          type="submit"
-                          className="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition-all shadow-md"
-                        >
-                          <Send size={14} />
-                        </button>
-                      </form>
-                    </div>
-
-                  </div>
+                  <LiveArenaTab />
                 </motion.div>
               )}
 

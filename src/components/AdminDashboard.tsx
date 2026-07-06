@@ -92,10 +92,8 @@ export default function AdminDashboard() {
   }, [activeTab]);
 
   const handleLogout = () => {
-    if (confirm('Are you sure you want to log out?')) {
-      localStorage.removeItem('user');
-      navigate('/login');
-    }
+    localStorage.removeItem('user');
+    navigate('/login');
   };
 
   const navItems = [

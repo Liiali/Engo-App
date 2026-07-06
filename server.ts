@@ -128,16 +128,21 @@ function saveFallbackDb(db) {
 
   app.post("/api/signup", async (req, res) => {
     const {email, password, name, role} = req.body;
+    console.log("Signup attempt for:", email);
     try {
         const existingUser = await getPrisma().user.findUnique({where: {email}});
         if (existingUser) {
+            console.log("Signup failed: User already exists in DB");
             return res.status(400).json({error: "User already exists"});
         }
         await getPrisma().user.create({data: {email, password, name, role}});
+        console.log("Signup successful in DB");
         res.status(201).json({message: "User created successfully"});
     } catch (e) {
+        console.error("Signup DB error, falling back to JSON:", e);
         const existing = getFallbackDb().fallbackUsers.find(u => u.email === email);
         if (existing) {
+             console.log("Signup failed: User already exists in Fallback DB");
              return res.status(400).json({error: "User already exists"});
         }
         const db = getFallbackDb();
@@ -150,6 +155,7 @@ function saveFallbackDb(db) {
             createdAt: new Date().toISOString()
         });
         saveFallbackDb(db);
+        console.log("Signup successful in Fallback DB");
         res.status(201).json({message: "User created successfully"});
     }
   });
@@ -159,6 +165,11 @@ function saveFallbackDb(db) {
     try {
         const user = await getPrisma().user.findUnique({where: {email}});
         if (!user || user.password !== password) {
+            // Check fallback database as a secondary backup to prevent login issues
+            const fallbackUser = getFallbackDb().fallbackUsers.find(u => u.email === email);
+            if (fallbackUser && fallbackUser.password === password) {
+                return res.json({user: {id: fallbackUser.id, email: fallbackUser.email, name: fallbackUser.name, role: fallbackUser.role}});
+            }
             return res.status(401).json({error: "Invalid email or password"});
         }
         res.json({user: {id: user.id, email: user.email, name: user.name, role: user.role}});
@@ -987,6 +998,171 @@ function saveFallbackDb(db) {
       res.json(db.liveMessages);
     } catch (e) {
       res.json([]);
+    }
+  });
+
+  // --- LIVE ARENA MATCHES API ---
+  app.get("/api/student/live-matches", (req, res) => {
+    try {
+      const db = getFallbackDb();
+      if (!db.liveMatches) db.liveMatches = [];
+      res.json(db.liveMatches);
+    } catch (e) {
+      res.json([]);
+    }
+  });
+
+  app.post("/api/student/live-matches", (req, res) => {
+    const { courseId, courseTitle, unitId, unitTitle, lessonId, lessonTitle, creatorName, creatorEmail, questions } = req.body;
+    try {
+      const db = getFallbackDb();
+      if (!db.liveMatches) db.liveMatches = [];
+      
+      const newMatch = {
+        id: `match-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        courseId,
+        courseTitle,
+        unitId,
+        unitTitle,
+        lessonId,
+        lessonTitle,
+        creatorName,
+        creatorEmail,
+        questions: questions || [],
+        status: 'upcoming',
+        createdAt: new Date().toISOString(),
+        participants: []
+      };
+      
+      db.liveMatches.unshift(newMatch);
+      saveFallbackDb(db);
+      res.status(201).json(newMatch);
+    } catch (e) {
+      res.status(500).json({ error: "Failed to create live match" });
+    }
+  });
+
+  app.post("/api/student/live-matches/:matchId/start", (req, res) => {
+    const { matchId } = req.params;
+    try {
+      const db = getFallbackDb();
+      if (!db.liveMatches) db.liveMatches = [];
+      const match = db.liveMatches.find((m: any) => m.id === matchId);
+      if (match) {
+        match.status = 'active';
+        match.startedAt = new Date().toISOString();
+        saveFallbackDb(db);
+        res.json(match);
+      } else {
+        res.status(404).json({ error: "Match not found" });
+      }
+    } catch (e) {
+      res.status(500).json({ error: "Failed to start match" });
+    }
+  });
+
+  app.post("/api/student/live-matches/:matchId/end", (req, res) => {
+    const { matchId } = req.params;
+    try {
+      const db = getFallbackDb();
+      if (!db.liveMatches) db.liveMatches = [];
+      const match = db.liveMatches.find((m: any) => m.id === matchId);
+      if (match) {
+        match.status = 'completed';
+        match.completedAt = new Date().toISOString();
+        if (match.participants) {
+          match.participants.sort((a: any, b: any) => {
+            if ((b.score || 0) !== (a.score || 0)) {
+              return (b.score || 0) - (a.score || 0);
+            }
+            return new Date(a.completedAt || 0).getTime() - new Date(b.completedAt || 0).getTime();
+          });
+          match.participants.forEach((p: any, idx: number) => {
+            p.rank = idx + 1;
+          });
+        }
+        saveFallbackDb(db);
+        res.json(match);
+      } else {
+        res.status(404).json({ error: "Match not found" });
+      }
+    } catch (e) {
+      res.status(500).json({ error: "Failed to end match" });
+    }
+  });
+
+  app.post("/api/student/live-matches/:matchId/join", (req, res) => {
+    const { matchId } = req.params;
+    const { name, email } = req.body;
+    try {
+      const db = getFallbackDb();
+      if (!db.liveMatches) db.liveMatches = [];
+      const match = db.liveMatches.find((m: any) => m.id === matchId);
+      if (match) {
+        if (!match.participants) match.participants = [];
+        const exists = match.participants.some((p: any) => p.email === email);
+        if (!exists) {
+          match.participants.push({
+            name,
+            email,
+            joinedAt: new Date().toISOString()
+          });
+          saveFallbackDb(db);
+        }
+        res.json(match);
+      } else {
+        res.status(404).json({ error: "Match not found" });
+      }
+    } catch (e) {
+      res.status(500).json({ error: "Failed to join match" });
+    }
+  });
+
+  app.post("/api/student/live-matches/:matchId/submit", (req, res) => {
+    const { matchId } = req.params;
+    const { email, name, score } = req.body;
+    try {
+      const db = getFallbackDb();
+      if (!db.liveMatches) db.liveMatches = [];
+      const match = db.liveMatches.find((m: any) => m.id === matchId);
+      if (match) {
+        if (!match.participants) match.participants = [];
+        let participant = match.participants.find((p: any) => p.email === email);
+        if (participant) {
+          participant.score = Number(score);
+          participant.completedAt = new Date().toISOString();
+        } else {
+          participant = {
+            email,
+            name: name || email.split('@')[0],
+            score: Number(score),
+            completedAt: new Date().toISOString()
+          };
+          match.participants.push(participant);
+        }
+        
+        const completedParticipants = match.participants.filter((p: any) => p.score !== undefined);
+        completedParticipants.sort((a: any, b: any) => {
+          if ((b.score || 0) !== (a.score || 0)) {
+            return (b.score || 0) - (a.score || 0);
+          }
+          return new Date(a.completedAt || 0).getTime() - new Date(b.completedAt || 0).getTime();
+        });
+        
+        match.participants.forEach((p: any) => {
+          const compIdx = completedParticipants.findIndex((cp: any) => cp.email === p.email);
+          if (compIdx !== -1) {
+            p.rank = compIdx + 1;
+          }
+        });
+
+        saveFallbackDb(db);
+        res.json(match);
+      } else {
+        res.status(404).json({ error: "Match not found" });
+      }
+    } catch (e) {
+      res.status(500).json({ error: "Failed to submit score" });
     }
   });
 
